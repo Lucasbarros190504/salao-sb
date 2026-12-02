@@ -15,10 +15,9 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @WebMvcTest(ClienteController.class)
 public class ClienteControllerTest {
@@ -145,5 +144,24 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$[0].email").value("gustavoluiz1@gmail.com"))
                 .andExpect(jsonPath("$[0].telefone").value("6584297113"))
                 .andExpect(jsonPath("$[0].cpf").value("69553428748"));
+    }
+
+    @Test
+    void excluirClienteRetorna204() throws Exception {
+        when(clienteService.removerCliente(1L))
+                .thenReturn(true);
+
+        mockMvc.perform(delete("/clientes/1"))
+                .andExpect(status().isNoContent());
+
+    }
+
+    @Test
+    void excluirClienteRetorna404() throws Exception {
+        when(clienteService.removerCliente(444L))
+                .thenReturn(false);
+
+        mockMvc.perform(delete("/clientes/444"))
+                .andExpect(status().isNotFound());
     }
 }
