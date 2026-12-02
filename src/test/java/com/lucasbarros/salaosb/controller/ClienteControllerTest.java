@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -162,6 +163,61 @@ public class ClienteControllerTest {
                 .thenReturn(false);
 
         mockMvc.perform(delete("/clientes/444"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void atualizarClienteRetorna200() throws Exception {
+        Cliente cliente = new Cliente(
+                "Pedro barros",
+                "pedrobarros2@gmail.com",
+                "1452463875",
+                "66853422015"
+        );
+
+        when(clienteService.atualizarCliente(eq(1L), any(Cliente.class)))
+                .thenReturn(Optional.of(cliente));
+
+        String json = """
+                {
+                    "nome": "Pedro barros",
+                    "email": "pedrobarros2@gmail.com",
+                    "telefone": "1452463875",
+                    "cpf": "66853422015"
+                }
+                """;
+
+        mockMvc.perform(put("/clientes/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Pedro barros"))
+                .andExpect(jsonPath("$.email").value("pedrobarros2@gmail.com"))
+                .andExpect(jsonPath("$.telefone").value("1452463875"))
+                .andExpect(jsonPath("$.cpf").value("66853422015"));
+
+
+    }
+
+    @Test
+    void atualizarClienteRetorna404() throws Exception {
+
+        String json = """
+                {
+                    "nome": "Pedro barros",
+                    "email": "pedrobarros2@gmail.com",
+                    "telefone": "1452463875",
+                    "cpf": "66853422015"
+                }
+                """;
+
+        when(clienteService.atualizarCliente(eq(1L), any(Cliente.class)))
+                .thenReturn(Optional.empty());
+
+
+        mockMvc.perform(put("/clientes/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
                 .andExpect(status().isNotFound());
     }
 }
