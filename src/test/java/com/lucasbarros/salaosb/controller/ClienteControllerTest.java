@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -126,4 +127,23 @@ public class ClienteControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void listarClientesRetorna200() throws Exception {
+        Cliente cliente = new Cliente(
+                "Gustavo luiz",
+                "gustavoluiz1@gmail.com",
+                "6584297113",
+                "69553428748"
+        );
+
+        when(clienteService.listarClientes())
+                .thenReturn(List.of(cliente));
+
+        mockMvc.perform(get("/clientes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nome").value("Gustavo luiz"))
+                .andExpect(jsonPath("$[0].email").value("gustavoluiz1@gmail.com"))
+                .andExpect(jsonPath("$[0].telefone").value("6584297113"))
+                .andExpect(jsonPath("$[0].cpf").value("69553428748"));
+    }
 }
