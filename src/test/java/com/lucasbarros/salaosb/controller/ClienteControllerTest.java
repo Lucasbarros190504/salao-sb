@@ -117,4 +117,13 @@ public class ClienteControllerTest {
 
     }
 
+    @Test
+    void clienteNaoEncontradoRetorna404() throws Exception {
+        when(clienteService.buscarPeloId(999L))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/clientes/999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
