@@ -10,11 +10,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Optional;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @WebMvcTest(ClienteController.class)
 public class ClienteControllerTest {
@@ -91,6 +94,26 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$.telefone").value("4475874215"))
                 .andExpect(jsonPath("$.cpf").value("98765463609"));
 
+
+    }
+
+    @Test
+    void encontrarClienteRetorna200() throws Exception {
+        Cliente cliente = new Cliente(
+                "Paulo cesar",
+                "paulocesar22@gmail.com",
+                "1044682157",
+                "16448203496"
+        );
+        when(clienteService.buscarPeloId(1L))
+                .thenReturn(Optional.of(cliente));
+
+        mockMvc.perform(get("/clientes/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Paulo cesar"))
+                .andExpect(jsonPath("$.email").value("paulocesar22@gmail.com"))
+                .andExpect(jsonPath("$.telefone").value("1044682157"))
+                .andExpect(jsonPath("$.cpf").value("16448203496"));
 
     }
 
