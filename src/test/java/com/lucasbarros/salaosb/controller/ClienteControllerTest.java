@@ -65,4 +65,33 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$.email[0]").value("O e-mail deve ter um formato válido"));
     }
 
+    @Test
+    void cadastroValidoRetorna200() throws Exception {
+        Cliente cliente = new Cliente(
+                "Lucas barros",
+                "lucasbarros@gmail.com",
+                "4475874215",
+                "98765463609");
+        String json = """
+                {
+                 "nome": "Lucas barros",
+                 "email": "lucasbarros@gmail.com",
+                 "telefone": "4475874215",
+                 "cpf": "98765463609"
+                }
+                """;
+        when(clienteService.cadastrarCliente(any(Cliente.class)))
+               .thenReturn(cliente);
+        mockMvc.perform(post("/clientes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Lucas barros"))
+                .andExpect(jsonPath("$.email").value("lucasbarros@gmail.com"))
+                .andExpect(jsonPath("$.telefone").value("4475874215"))
+                .andExpect(jsonPath("$.cpf").value("98765463609"));
+
+
+    }
+
 }
