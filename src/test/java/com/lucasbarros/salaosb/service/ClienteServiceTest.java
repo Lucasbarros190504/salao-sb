@@ -122,4 +122,33 @@ public class ClienteServiceTest {
                 () -> clienteService.atualizarCliente(1L, dadosAtualizados)
         );
     }
+
+    @Test
+    void atualizarClienteComCpfDuplicadoLancaExcecao() {
+        Cliente clienteExistente = new Cliente(
+                "maria",
+                "maria1@gmail.com",
+                "1223985410",
+                "65174410321"
+        );
+
+        Cliente dadosAtualizados = new Cliente(
+                "maria",
+                "maria2@gmail.com",
+                "5264103658",
+                "30125410987"
+        );
+
+        when(clienteRepository.findById(1L))
+                .thenReturn(Optional.of(clienteExistente));
+        when(clienteRepository.existsByEmailAndIdNot(dadosAtualizados.getEmail(), 1L))
+                .thenReturn(false);
+        when(clienteRepository.existsByCpfAndIdNot(dadosAtualizados.getCpf(), 1L))
+                .thenReturn(true);
+
+        assertThrows(
+                ClienteDuplicadoException.class ,
+                () -> clienteService.atualizarCliente(1L, dadosAtualizados)
+        );
+    }
 }
