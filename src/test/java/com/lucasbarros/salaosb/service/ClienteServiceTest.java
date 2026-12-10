@@ -151,4 +151,42 @@ public class ClienteServiceTest {
                 () -> clienteService.atualizarCliente(1L, dadosAtualizados)
         );
     }
+
+    @Test
+    void atualizarClienteSemDuplicidadeRetornaClienteAtualizado() {
+        Cliente clienteExistente = new Cliente(
+                "vinicius",
+                "vinicius3@gmail.com",
+                "8196334752",
+                "13765234125"
+        );
+
+        Cliente viniciusAtualizado = new Cliente(
+                "vinicius junior",
+                "vinicius34@gmail.com",
+                "8195201364",
+                "13740561487"
+        );
+
+        when(clienteRepository.findById(1L))
+                .thenReturn(Optional.of(clienteExistente));
+        when(clienteRepository.existsByEmailAndIdNot(viniciusAtualizado.getEmail(), 1L))
+                .thenReturn(false);
+        when(clienteRepository.existsByCpfAndIdNot(viniciusAtualizado.getCpf(), 1L))
+                .thenReturn(false);
+        when(clienteRepository.save(any(Cliente.class)))
+                .thenReturn(clienteExistente);
+
+        Optional<Cliente> resultado = clienteService.atualizarCliente(1L, viniciusAtualizado);
+
+        assertTrue(resultado.isPresent());
+        assertEquals(viniciusAtualizado.getEmail(), resultado.get().getEmail());
+        assertEquals(viniciusAtualizado.getCpf(), resultado.get().getCpf());
+        assertEquals(viniciusAtualizado.getNome(), resultado.get().getNome());
+        assertEquals(viniciusAtualizado.getTelefone(), resultado.get().getTelefone());
+
+    }
+
+
+
 }
