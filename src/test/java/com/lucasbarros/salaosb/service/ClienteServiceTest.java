@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.lucasbarros.salaosb.exception.ClienteDuplicadoException;
 
@@ -188,5 +189,46 @@ public class ClienteServiceTest {
     }
 
 
+    @Test
+    void buscarClienteExistenteRetornaCliente() {
+        Cliente clienteExistente = new Cliente(
+                "marcos",
+                "marcos4@gmail.com",
+                "8195203406",
+                "15462841032"
+        );
 
+        when(clienteRepository.findById(1L))
+                .thenReturn(Optional.of(clienteExistente));
+
+        Optional<Cliente> resultado = clienteService.buscarPeloId(1L);
+        assertTrue(resultado.isPresent());
+        assertSame(clienteExistente, resultado.get());
+
+    }
+
+    @Test
+    void buscarClienteInexistenteRetornaOptionalVazio() {
+        when(clienteRepository.findById(1L))
+                .thenReturn(Optional.empty());
+        Optional<Cliente> resultado = clienteService.buscarPeloId(1L);
+        assertTrue(resultado.isEmpty());
+    }
+
+    @Test
+    void removerClienteInexistenteRetornaFalse() {
+        when(clienteRepository.existsById(1L))
+                .thenReturn(false);
+
+        assertFalse(clienteService.removerCliente(1L));
+    }
+
+    @Test
+    void removerClienteExistenteRetornaTrue() {
+        when(clienteRepository.existsById(1L))
+                .thenReturn(true);
+
+        assertTrue(clienteService.removerCliente(1L));
+        verify(clienteRepository).deleteById(1L);
+    }
 }
