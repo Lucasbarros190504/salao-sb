@@ -8,11 +8,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import com.lucasbarros.salaosb.exception.ClienteDuplicadoException;
+
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class ClienteServiceTest {
@@ -81,5 +82,44 @@ public class ClienteServiceTest {
         assertSame(cliente, clienteSalvo);
     }
 
+    @Test
+    void atualizarClienteComIdInexistenteRetornaVazio(){
+        when(clienteRepository.findById(999L))
+                .thenReturn(Optional.empty());
 
+        Cliente cliente = new Cliente(
+                "maicon",
+                "maicon1@gmail.com",
+                "4321569874",
+                "16524432152"
+        );
+        Optional<Cliente> resultado = clienteService.atualizarCliente(999L, cliente);
+        assertTrue(resultado.isEmpty());
+    }
+
+    @Test
+    void atualizarClienteComEmailExistente(){
+        Cliente clienteExistente = new Cliente(
+                "jonas",
+                "jonas12@gmail.com",
+                "8196523345",
+                "45233614752"
+        );
+        Cliente dadosAtualizados = new Cliente(
+                "joao",
+                "joao2@gmail.com",
+                "1354264812",
+                "54123321054"
+        );
+
+        when(clienteRepository.findById(1L))
+                .thenReturn(Optional.of(clienteExistente));
+        when(clienteRepository.existsByEmailAndIdNot(dadosAtualizados.getEmail(), 1L))
+                .thenReturn(true);
+
+        assertThrows(
+                ClienteDuplicadoException.class ,
+                () -> clienteService.atualizarCliente(1L, dadosAtualizados)
+        );
+    }
 }
