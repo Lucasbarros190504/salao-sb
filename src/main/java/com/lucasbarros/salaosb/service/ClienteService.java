@@ -1,6 +1,7 @@
 package com.lucasbarros.salaosb.service;
 
 
+import com.lucasbarros.salaosb.dto.ClienteRequest;
 import com.lucasbarros.salaosb.exception.ClienteDuplicadoException;
 import com.lucasbarros.salaosb.model.Cliente;
 import com.lucasbarros.salaosb.repository.ClienteRepository;
@@ -17,13 +18,20 @@ public class ClienteService {
         this.clienteRepository = clienteRepository;
     }
 
-    public Cliente cadastrarCliente(Cliente cliente){
-        if (clienteRepository.existsByEmail(cliente.getEmail())){
+    public Cliente cadastrarCliente(ClienteRequest clienteRequest){
+        if (clienteRepository.existsByEmail(clienteRequest.getEmail())){
             throw new ClienteDuplicadoException("Este e-mail já está em uso");
         }
-        if (clienteRepository.existsByCpf(cliente.getCpf())){
+        if (clienteRepository.existsByCpf(clienteRequest.getCpf())){
             throw new ClienteDuplicadoException("Este CPF já está em uso");
         }
+
+        Cliente cliente = new Cliente(
+                clienteRequest.getNome(),
+                clienteRequest.getEmail(),
+                clienteRequest.getTelefone(),
+                clienteRequest.getCpf()
+        );
         return clienteRepository.save(cliente);
     }
 
@@ -44,7 +52,7 @@ public class ClienteService {
 
     }
 
-    public Optional<Cliente> atualizarCliente(Long id, Cliente dadosAtualizados){
+    public Optional<Cliente> atualizarCliente(Long id, ClienteRequest dadosAtualizados){
         Optional<Cliente> clienteEncontrado = clienteRepository.findById(id);
         if (clienteEncontrado.isEmpty()) {
             return Optional.empty();

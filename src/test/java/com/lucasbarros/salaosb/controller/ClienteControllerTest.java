@@ -1,5 +1,6 @@
 package com.lucasbarros.salaosb.controller;
 
+import com.lucasbarros.salaosb.dto.ClienteRequest;
 import com.lucasbarros.salaosb.exception.ClienteDuplicadoException;
 import com.lucasbarros.salaosb.model.Cliente;
 import com.lucasbarros.salaosb.service.ClienteService;
@@ -33,7 +34,7 @@ public class ClienteControllerTest {
 
     @Test
     void cadastroComEmailDuplicadoRetorna409() throws Exception {
-        when(clienteService.cadastrarCliente(any(Cliente.class)))
+        when(clienteService.cadastrarCliente(any(ClienteRequest.class)))
                 .thenThrow(new ClienteDuplicadoException("Este e-mail já está em uso"));
 
         String json = """
@@ -84,7 +85,7 @@ public class ClienteControllerTest {
                  "cpf": "98765463609"
                 }
                 """;
-        when(clienteService.cadastrarCliente(any(Cliente.class)))
+        when(clienteService.cadastrarCliente(any(ClienteRequest.class)))
                .thenReturn(cliente);
         mockMvc.perform(post("/clientes")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -175,7 +176,7 @@ public class ClienteControllerTest {
                 "66853422015"
         );
 
-        when(clienteService.atualizarCliente(eq(1L), any(Cliente.class)))
+        when(clienteService.atualizarCliente(eq(1L), any(ClienteRequest.class)))
                 .thenReturn(Optional.of(cliente));
 
         String json = """
@@ -211,7 +212,7 @@ public class ClienteControllerTest {
                 }
                 """;
 
-        when(clienteService.atualizarCliente(eq(1L), any(Cliente.class)))
+        when(clienteService.atualizarCliente(eq(1L), any(ClienteRequest.class)))
                 .thenReturn(Optional.empty());
 
 

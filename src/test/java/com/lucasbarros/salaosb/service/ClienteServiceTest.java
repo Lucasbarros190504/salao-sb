@@ -1,5 +1,6 @@
 package com.lucasbarros.salaosb.service;
 
+import com.lucasbarros.salaosb.dto.ClienteRequest;
 import com.lucasbarros.salaosb.model.Cliente;
 import com.lucasbarros.salaosb.repository.ClienteRepository;
 import org.junit.jupiter.api.Test;
@@ -29,58 +30,65 @@ public class ClienteServiceTest {
     @Test
     void clienteDuplicadoExceptionTest() {
 
-        Cliente cliente = new Cliente(
-                "Lucas barros",
-                "lucasbarros1@gmail.com",
-                "4521987564",
-                "78320154965"
-        );
+        ClienteRequest clienteRequest = new ClienteRequest();
+                clienteRequest.setNome("Lucas barros");
+                clienteRequest.setEmail("lucasbarros1@gmail.com");
+                clienteRequest.setTelefone("4521987564");
+                clienteRequest.setCpf("78320154965");
 
-        when(clienteRepository.existsByEmail(cliente.getEmail()))
+
+        when(clienteRepository.existsByEmail(clienteRequest.getEmail()))
                 .thenReturn(true);
 
         assertThrows(
                 ClienteDuplicadoException.class ,
-                () -> clienteService.cadastrarCliente(cliente)
+                () -> clienteService.cadastrarCliente(clienteRequest)
         );
     }
 
     @Test
     void clienteCpfDuplicadoExceptionTest() {
-        Cliente cliente = new Cliente(
-                "Jose",
-                "jose1@gmail.com",
-                "1245846971",
-                "94524633541"
-        );
-        when(clienteRepository.existsByEmail(cliente.getEmail()))
+        ClienteRequest clienteRequest = new ClienteRequest();
+                clienteRequest.setNome("Jose");
+                clienteRequest.setEmail("jose1@gmail.com");
+                clienteRequest.setTelefone("1245846971");
+                clienteRequest.setCpf("94524633541");
+
+        when(clienteRepository.existsByEmail(clienteRequest.getEmail()))
                 .thenReturn(false);
-        when(clienteRepository.existsByCpf(cliente.getCpf()))
+        when(clienteRepository.existsByCpf(clienteRequest.getCpf()))
                 .thenReturn(true);
 
         assertThrows(
                 ClienteDuplicadoException.class ,
-                () -> clienteService.cadastrarCliente(cliente)
+                () -> clienteService.cadastrarCliente(clienteRequest)
         );
     }
 
     @Test
     void cadastroSemDuplicidadeRetornaCliente() {
-        Cliente cliente = new Cliente(
+        ClienteRequest clienteRequest = new ClienteRequest();
+                clienteRequest.setNome("jonas");
+                clienteRequest.setEmail("jonas1@gmail.com");
+                clienteRequest.setTelefone("8157434215");
+                clienteRequest.setCpf("45981633471");
+
+        Cliente clienteEsperado = new Cliente(
                 "jonas",
                 "jonas1@gmail.com",
                 "8157434215",
                 "45981633471"
         );
-        when(clienteRepository.existsByEmail(cliente.getEmail()))
+
+        when(clienteRepository.existsByEmail(clienteRequest.getEmail()))
                 .thenReturn(false);
-        when(clienteRepository.existsByCpf(cliente.getCpf()))
+        when(clienteRepository.existsByCpf(clienteRequest.getCpf()))
                 .thenReturn(false);
         when(clienteRepository.save(any(Cliente.class)))
-                .thenReturn(cliente);
+                .thenReturn(clienteEsperado);
 
-        Cliente clienteSalvo = clienteService.cadastrarCliente(cliente);
-        assertSame(cliente, clienteSalvo);
+        Cliente clienteSalvo = clienteService.cadastrarCliente(clienteRequest);
+        assertSame(clienteEsperado, clienteSalvo);
     }
 
     @Test
@@ -88,13 +96,10 @@ public class ClienteServiceTest {
         when(clienteRepository.findById(999L))
                 .thenReturn(Optional.empty());
 
-        Cliente cliente = new Cliente(
-                "maicon",
-                "maicon1@gmail.com",
-                "4321569874",
-                "16524432152"
-        );
-        Optional<Cliente> resultado = clienteService.atualizarCliente(999L, cliente);
+        ClienteRequest clienteRequest = new ClienteRequest();
+
+        Optional<Cliente> resultado = clienteService.atualizarCliente(999L, clienteRequest);
+
         assertTrue(resultado.isEmpty());
     }
 
@@ -106,12 +111,8 @@ public class ClienteServiceTest {
                 "8196523345",
                 "45233614752"
         );
-        Cliente dadosAtualizados = new Cliente(
-                "joao",
-                "joao2@gmail.com",
-                "1354264812",
-                "54123321054"
-        );
+        ClienteRequest dadosAtualizados = new ClienteRequest();
+                dadosAtualizados.setEmail("joao2@gmail.com");
 
         when(clienteRepository.findById(1L))
                 .thenReturn(Optional.of(clienteExistente));
@@ -133,12 +134,10 @@ public class ClienteServiceTest {
                 "65174410321"
         );
 
-        Cliente dadosAtualizados = new Cliente(
-                "maria",
-                "maria2@gmail.com",
-                "5264103658",
-                "30125410987"
-        );
+        ClienteRequest dadosAtualizados = new ClienteRequest();
+                dadosAtualizados.setEmail("maria2@gmail.com");
+                dadosAtualizados.setCpf("30125410987");
+
 
         when(clienteRepository.findById(1L))
                 .thenReturn(Optional.of(clienteExistente));
@@ -162,12 +161,12 @@ public class ClienteServiceTest {
                 "13765234125"
         );
 
-        Cliente viniciusAtualizado = new Cliente(
-                "vinicius junior",
-                "vinicius34@gmail.com",
-                "8195201364",
-                "13740561487"
-        );
+        ClienteRequest viniciusAtualizado = new ClienteRequest();
+                viniciusAtualizado.setNome("vinicius junior");
+                viniciusAtualizado.setEmail("vinicius34@gmail.com");
+                viniciusAtualizado.setTelefone("8195201364");
+                viniciusAtualizado.setCpf("13740561487");
+
 
         when(clienteRepository.findById(1L))
                 .thenReturn(Optional.of(clienteExistente));

@@ -1,6 +1,7 @@
 package com.lucasbarros.salaosb.controller;
 
 
+import com.lucasbarros.salaosb.dto.ClienteRequest;
 import com.lucasbarros.salaosb.model.Cliente;
 import com.lucasbarros.salaosb.service.ClienteService;
 import org.springframework.http.ResponseEntity;
@@ -20,8 +21,8 @@ public class ClienteController {
     }
 
     @PostMapping("/clientes")
-    public Cliente cadastrarCliente(@Valid @RequestBody Cliente cliente){
-        return clienteService.cadastrarCliente(cliente);
+    public Cliente cadastrarCliente(@Valid @RequestBody ClienteRequest clienteRequest ){
+        return clienteService.cadastrarCliente(clienteRequest);
     }
 
     @GetMapping("/clientes")
@@ -52,7 +53,7 @@ public class ClienteController {
     }
 
     @PutMapping("/clientes/{id}")
-    public ResponseEntity<Cliente> atualizarCliente(@PathVariable Long id, @Valid @RequestBody Cliente cliente){
+    public ResponseEntity<Cliente> atualizarCliente(@PathVariable Long id, @Valid @RequestBody ClienteRequest cliente){
         Optional<Cliente> clienteAtualizado = clienteService.atualizarCliente(id, cliente);
 
         if(clienteAtualizado.isPresent()){
