@@ -94,7 +94,7 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$.nome").value("Lucas barros"))
                 .andExpect(jsonPath("$.email").value("lucasbarros@gmail.com"))
                 .andExpect(jsonPath("$.telefone").value("4475874215"))
-                .andExpect(jsonPath("$.cpf").value("98765463609"));
+                .andExpect(jsonPath("$.cpf").doesNotExist());
 
 
     }
@@ -115,7 +115,7 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$.nome").value("Paulo cesar"))
                 .andExpect(jsonPath("$.email").value("paulocesar22@gmail.com"))
                 .andExpect(jsonPath("$.telefone").value("1044682157"))
-                .andExpect(jsonPath("$.cpf").value("16448203496"));
+                .andExpect(jsonPath("$.cpf").doesNotExist());
 
     }
 
@@ -145,7 +145,7 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$[0].nome").value("Gustavo luiz"))
                 .andExpect(jsonPath("$[0].email").value("gustavoluiz1@gmail.com"))
                 .andExpect(jsonPath("$[0].telefone").value("6584297113"))
-                .andExpect(jsonPath("$[0].cpf").value("69553428748"));
+                .andExpect(jsonPath("$[0].cpf").doesNotExist());
     }
 
     @Test
@@ -195,7 +195,7 @@ public class ClienteControllerTest {
                 .andExpect(jsonPath("$.nome").value("Pedro barros"))
                 .andExpect(jsonPath("$.email").value("pedrobarros2@gmail.com"))
                 .andExpect(jsonPath("$.telefone").value("1452463875"))
-                .andExpect(jsonPath("$.cpf").value("66853422015"));
+                .andExpect(jsonPath("$.cpf").doesNotExist());
 
 
     }

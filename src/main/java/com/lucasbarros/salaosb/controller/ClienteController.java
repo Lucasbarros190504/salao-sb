@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import com.lucasbarros.salaosb.dto.ClienteResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,8 +54,16 @@ public class ClienteController {
             )
     })
     @PostMapping("/clientes")
-    public Cliente cadastrarCliente(@Valid @RequestBody ClienteRequest clienteRequest ){
-        return clienteService.cadastrarCliente(clienteRequest);
+    public ClienteResponse cadastrarCliente(@Valid @RequestBody ClienteRequest clienteRequest ){
+        Cliente cliente = clienteService.cadastrarCliente(clienteRequest);
+        return new ClienteResponse(
+                cliente.getId(),
+                cliente.getNome(),
+                cliente.getEmail(),
+                cliente.getTelefone()
+        );
+
+
     }
 
     @ApiResponse(
@@ -62,8 +71,15 @@ public class ClienteController {
             description = "Lista de clientes retornada com sucesso"
     )
     @GetMapping("/clientes")
-    public List<Cliente> listarClientes(){
-        return clienteService.listarClientes();
+    public List<ClienteResponse> listarClientes(){
+        return clienteService.listarClientes().stream()
+                .map(cliente -> new ClienteResponse(
+                        cliente.getId(),
+                        cliente.getNome(),
+                        cliente.getEmail(),
+                        cliente.getTelefone()
+                ))
+                .toList();
     }
 
     @ApiResponses(value = {
@@ -78,11 +94,20 @@ public class ClienteController {
             )
     })
     @GetMapping("/clientes/{id}")
-    public ResponseEntity<Cliente> buscarPeloId(@PathVariable Long id){
+    public ResponseEntity<ClienteResponse> buscarPeloId(@PathVariable Long id){
         Optional<Cliente> clienteEncontrado = clienteService.buscarPeloId(id);
 
         if(clienteEncontrado.isPresent()){
-            return ResponseEntity.ok(clienteEncontrado.get());
+            Cliente cliente = clienteEncontrado.get();
+
+            ClienteResponse resposta = new ClienteResponse(
+                    cliente.getId(),
+                    cliente.getNome(),
+                    cliente.getEmail(),
+                    cliente.getTelefone()
+            );
+
+            return ResponseEntity.ok(resposta);
         }
 
         return ResponseEntity.notFound().build();
@@ -146,11 +171,19 @@ public class ClienteController {
             )
     })
     @PutMapping("/clientes/{id}")
-    public ResponseEntity<Cliente> atualizarCliente(@PathVariable Long id, @Valid @RequestBody ClienteRequest cliente){
+    public ResponseEntity<ClienteResponse> atualizarCliente(@PathVariable Long id, @Valid @RequestBody ClienteRequest cliente){
         Optional<Cliente> clienteAtualizado = clienteService.atualizarCliente(id, cliente);
 
         if(clienteAtualizado.isPresent()){
-            return ResponseEntity.ok(clienteAtualizado.get());
+            Cliente clienteSalvo = clienteAtualizado.get();
+            ClienteResponse resposta = new ClienteResponse(
+                    clienteSalvo.getId(),
+                    clienteSalvo.getNome(),
+                    clienteSalvo.getEmail(),
+                    clienteSalvo.getTelefone() 
+            );
+
+            return ResponseEntity.ok(resposta);
         }
 
         return ResponseEntity.notFound().build();
